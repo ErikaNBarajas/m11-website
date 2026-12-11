@@ -1,0 +1,70 @@
+---
+title: "Erika Barajas"
+subtitle: "Events and Hospitality Leader | MS Digital Marketing Candidate"
+image: images/headshot.jpeg
+about:
+  template: jolla
+  image-shape: round
+  image-width: 14em
+  links:
+    - icon: linkedin
+      text: LinkedIn
+      href: https://www.linkedin.com/in/erika-b-6b3720147/
+    - icon: github
+      text: GitHub
+      href: https://github.com/ErikaNBarajas
+    - icon: envelope
+      text: Email
+      href: mailto:enbarajas@cpp.edu
+toc: false
+---
+
+Welcome! This site shows what I learned in IBM 6530 Marketing Analytics at Cal Poly Pomona. It brings together a Quarto dashboard and a Shiny app built from my MSDM Culminating Experience Project (Sino Yoga), plus a short essay on Shinylive written for coworkers who are new to it.
+
+## Career Aspirations
+
+I have spent my career in hospitality and events, where most decisions were made on instinct and experience. My goal is to lead events and marketing with data behind every decision. In my new role as **Associate Director of University Events** at Cal Poly Pomona, I want to use analytics to understand what draws people to an event, which channels actually bring them in, and how to show the value of each event to campus leaders.
+
+## Skills
+
+::::: grid
+::: {.g-col-12 .g-col-md-6}
+#### Analytics and Data
+
+-   R and the tidyverse (dplyr, ggplot2)
+-   Quarto reports, dashboards, slides, and websites
+-   Shiny apps and shinyapps.io
+-   Google Analytics 4 and BigQuery
+-   Working with large data using Arrow and DuckDB
+-   Git, GitHub, Netlify, and GitHub Pages
+:::
+
+::: {.g-col-12 .g-col-md-6}
+#### Events and Business
+
+-   Conference and event management
+-   Sales and client relationships (campus and external clients)
+-   Building and leading teams
+-   Catering and venue operations
+-   Multi-channel marketing strategy
+:::
+:::::
+
+::: {.callout-tip appearance="simple"}
+## A highlight from work
+
+At Kellogg West Hotel and Conference Center, I rebuilt the sales department from one position (me) into a team of three part-time staff and two student workers.
+:::
+
+## Education
+
+| Degree                  | School          | Status      |
+|-------------------------|-----------------|-------------|
+| MS in Digital Marketing | Cal Poly Pomona | In progress |
+| BA in Liberal Studies   | Cal Poly Pomona | Completed   |
+
+## Experience
+
+**Associate Director of University Events**, Cal Poly Pomona, Division of University Advancement
+
+**Sales Manager**, Kellogg West Hotel and Conference Center (Cal Poly Pomona Enterprises)

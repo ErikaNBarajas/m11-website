@@ -1,0 +1,24 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Erika Barajas"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: dashboard.qmd
+        text: Quarto Dashboard
+      - href: shiny-app.qmd
+        text: Shiny App
+      - href: shinylive.qmd
+        text: Essay on Shinylive
+  page-footer:
+    center: "Erika Barajas - Adapted from course materials by Dr. Jae Min Jung"
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true

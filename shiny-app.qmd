@@ -1,0 +1,93 @@
+---
+title: "Shiny App: Spikes vs. Staying Power"
+subtitle: "An interactive look at Sino Yoga's YouTube channel"
+---
+
+::: {.callout-note appearance="simple"}
+## The Prompt
+
+For Project 2 in the W10 module, you were asked to create a Shiny App using the MSDM CEP data. You are welcome to use the Shiny App to add to a new tab of the website you are creating in this assignment.
+:::
+
+## My Response
+
+I chose to add my Shiny App from Week 10 to this site. It uses YouTube Studio data from my MSDM Culminating Experience Project with **Sino Yoga**, a yoga and wellness brand that teaches classes on YouTube.
+
+The app answers one question: **which videos keep working after launch day?** Some videos get a big burst of views and then fade, while others keep getting watched for months. A static chart cannot show this well, because the answer changes depending on the time period you look at. With Shiny, users pick their own date range and switch between daily views, a 7-day average, and cumulative views to see the pattern for themselves.
+
+## Try the App
+
+The app runs on shinyapps.io and is embedded below. It may take 10 to 20 seconds to wake up on the free plan.
+
+<iframe src="https://erikabarajas.shinyapps.io/msdm-project/" width="100%" height="800" style="border: 1px solid #dee2e6; border-radius: 6px;" title="Sino Yoga Shiny App">
+
+</iframe>
+
+If the app does not load here, open it in a new tab: [erikabarajas.shinyapps.io/msdm-project](https://erikabarajas.shinyapps.io/msdm-project/){target="_blank"}
+
+## What the App Does
+
+::: panel-tabset
+### About
+
+The story, key findings, and how to use the app.
+
+### Video Trends
+
+Daily, 7-day average, or cumulative views for the top 5 videos, with a summary table.
+
+### Channel Trend
+
+The same views options for the whole channel, with a summary of the selected date range.
+
+### Compare All Videos
+
+A scatter plot where users choose any two measures (views, watch time, subscribers, impressions, CTR, or video length) to compare all 132 videos.
+:::
+
+The app lets users **filter by date range** (sidebar), **select different variables** (views options, video checkboxes, and X and Y axis dropdowns), and **explore trends interactively** (plotly charts with hover details and zoom).
+
+## The Data
+
+The app uses a YouTube Studio export, with estimated revenue removed.
+
+| File | Rows | What it contains |
+|----|----|----|
+| `chart_data.csv` | 2,850 (5 videos × 570 days) | Daily views for the channel's top 5 videos |
+| `totals.csv` | 570 days | Total daily views for the channel |
+| `table_data.csv` | 132 videos plus 1 totals row | Video-level summary used in the Compare tab |
+
+::: callout-tip
+## Why I calculated averages before filtering
+
+The **7-day average** (`zoo::rollmeanr()`) and **cumulative views** (`cumsum()`) are calculated for each video *before* the date filter is applied. That way the numbers stay correct no matter what date range the user picks.
+:::
+
+## Key Findings
+
+**Video Trends.** Switching to cumulative views shows the difference clearly:
+
+-   The **May 15 livestream replay** got 99% of its views in its first week. Its busiest day was May 22, 2026, with 7,101 views, and then the line goes almost flat.
+-   The **Annual Gathering** video got 93% of its views in its first 30 days, then stopped growing.
+-   The **Foundation Classes** got only 21% to 26% of their views in their first 30 days. Their lines keep climbing all year, and each class was still earning about 500 to 1,100 views in the last three months of the data, almost a year after release.
+
+**Channel Trend.** The channel averaged about 253 views per day. Its busiest day was May 22, 2026 (7,221 views), almost all from the livestream replay. The classes give a steady base while livestreams and events add short bursts.
+
+**Compare All Videos.** With impressions on the X-axis and subscribers on the Y-axis, the livestream replay sits far to the right (about 800,000 impressions) but low (42 subscribers). Foundation Class 1 (Part 1) had only about 45,000 impressions but gained 362 subscribers. More exposure did not mean more subscribers. The type of content mattered more.
+
+::: callout-important
+## What this means for Sino Yoga
+
+Livestreams and events are good for quick attention, but structured classes have staying power. Investing in more evergreen class content would keep bringing new viewers to the channel long after each video is posted.
+:::
+
+## The Code
+
+Click below to see the full `app.R` file. It is shown here for reference only and does not run on this page.
+
+```{r}
+#| eval: false
+#| code-fold: true
+#| code-summary: "Show app.R"
+#| file: shiny/app.R
+```

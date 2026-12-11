@@ -1,0 +1,103 @@
+---
+title: "Essay on Shinylive"
+subtitle: "A lecture note for coworkers: Shiny apps without a server"
+engine: knitr
+---
+
+::: {.callout-note appearance="simple"}
+## The Prompt
+
+In Step 3 of the W10 module, you learned about serverless Shiny Apps with "Shinylive." What is Shinylive? Assume that you are also explaining it to your coworkers. How does it differ from the traditional Shiny app introduced in Step 2? What are the pros and cons of Shinylive in comparison with Shiny Apps?
+:::
+
+## What Is Shinylive?
+
+Think of a regular Shiny app like a restaurant. You (the user) sit at the table and place an order by clicking a button or moving a slider. The order goes back to the kitchen (a server running R), the kitchen cooks the result, and it gets sent back out to your table. The restaurant has to stay open and staffed the whole time for this to work.
+
+**Shinylive** is more like a meal kit. Everything you need, including R itself, is packed up and delivered to your web browser. Your browser does all the "cooking," so there is no kitchen to keep running.
+
+This works because of **WebAssembly**, a technology that lets programs like R run inside a web browser. The R version is called **webR**. With Shinylive, the browser acts as both the client and the server for the app.
+
+::: callout-tip
+## In one sentence
+
+Shinylive is a way to run a Shiny app entirely inside the user's web browser, so it can be hosted for free as a plain website with no R server behind it.
+:::
+
+## How Is It Different from a Traditional Shiny App?
+
+In Step 2 of the W10 module, I built a traditional Shiny app and deployed it to shinyapps.io (see the [Shiny App](shiny-app.qmd) page). That app needs a live R server on shinyapps.io to work. A Shinylive app does not.
+
+|   | Traditional Shiny | Shinylive |
+|------------------------|------------------------|------------------------|
+| **Where R runs** | On a server (for example, shinyapps.io) | In the user's web browser (webR) |
+| **Hosting** | Needs a Shiny server, often a paid plan for heavier use | Any static website host, like GitHub Pages or Netlify |
+| **First load** | Fast page, but the free plan "sleeps" and takes time to wake up | Slower first load, because R and the packages have to download |
+| **R packages** | Almost any package | Only packages that are compiled for WebAssembly |
+| **Data and code privacy** | Code and data stay on the server | Code and data are sent to the user's browser, so anyone can see them |
+| **Computing power** | Uses the server's memory and processing | Limited to the user's own computer and browser |
+| **How you publish** | `rsconnect::deployApp()` | `shinylive::export()` or a `shinylive-r` chunk in Quarto |
+
+## How Do You Make One?
+
+There are two main ways:
+
+1.  **Export an existing app.** The `{shinylive}` R package converts your app folder into a set of static files you can upload to GitHub Pages or Netlify:
+
+``` r
+# install.packages("shinylive")
+shinylive::export("myapp", "site")
+
+# Preview it on your own computer
+httpuv::runStaticServer("site")
+```
+
+2.  **Write the app inside a Quarto document.** After adding the Quarto extension (`quarto add quarto-ext/shinylive`), you write the app in a `shinylive-r` code chunk, and it runs right on the page:
+
+```` markdown
+```{shinylive-r}
+#| standalone: true
+library(shiny)
+
+ui <- fluidPage(
+  sliderInput("n", "Number of points", 10, 500, 100),
+  plotOutput("hist")
+)
+
+server <- function(input, output) {
+  output$hist <- renderPlot(hist(rnorm(input$n)))
+}
+
+shinyApp(ui, server)
+```
+````
+
+## Pros and Cons Compared with Shiny Apps
+
+::: panel-tabset
+### Pros
+
+-   **Free and simple hosting.** The app is just files, so it can live on GitHub Pages or Netlify next to the rest of a website.
+-   **No server to manage or pay for.** No monthly plan, no usage hours, and no server going to sleep.
+-   **Scales easily.** Each visitor runs the app on their own computer, so more visitors do not slow down a shared server.
+-   **Works well for teaching and demos.** It is easy to share a small interactive example inside a Quarto page or slide deck.
+
+### Cons
+
+-   **Slow first load.** The browser has to download R and every package the app uses before it can start.
+-   **Not every package works.** Packages must have a precompiled WebAssembly version, and packages cannot be installed from source in webR.
+-   **No private data or passwords.** Everything is sent to the browser, so it is not safe for confidential client data or database credentials.
+-   **Limited power.** Large data sets and heavy calculations are limited by the user's own device and browser memory.
+:::
+
+## When Would I Use Each One?
+
+::: callout-important
+## My recommendation for coworkers
+
+Use **Shinylive** for small, public apps: a teaching demo, a simple calculator, or a chart with a few filters that you want to drop into a website for free.
+
+Use a **traditional Shiny app** when the app needs private data, connects to a database, uses large files, or depends on packages that do not run in the browser.
+:::
+
+For my own Sino Yoga app, I kept the traditional Shiny version on shinyapps.io. The app uses client data from my Culminating Experience Project, and with Shinylive, every visitor's browser would download that data. Keeping it on a server is the safer choice for client work. For a simple public example, though, Shinylive would save time and money.

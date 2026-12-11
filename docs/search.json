@@ -1,0 +1,128 @@
+[
+  {
+    "objectID": "shinylive.html",
+    "href": "shinylive.html",
+    "title": "Essay on Shinylive",
+    "section": "",
+    "text": "NoteThe Prompt\n\n\n\nIn Step 3 of the W10 module, you learned about serverless Shiny Apps with “Shinylive.” What is Shinylive? Assume that you are also explaining it to your coworkers. How does it differ from the traditional Shiny app introduced in Step 2? What are the pros and cons of Shinylive in comparison with Shiny Apps?"
+  },
+  {
+    "objectID": "shinylive.html#what-is-shinylive",
+    "href": "shinylive.html#what-is-shinylive",
+    "title": "Essay on Shinylive",
+    "section": "What Is Shinylive?",
+    "text": "What Is Shinylive?\nThink of a regular Shiny app like a restaurant. You (the user) sit at the table and place an order by clicking a button or moving a slider. The order goes back to the kitchen (a server running R), the kitchen cooks the result, and it gets sent back out to your table. The restaurant has to stay open and staffed the whole time for this to work.\nShinylive is more like a meal kit. Everything you need, including R itself, is packed up and delivered to your web browser. Your browser does all the “cooking,” so there is no kitchen to keep running.\nThis works because of WebAssembly, a technology that lets programs like R run inside a web browser. The R version is called webR. With Shinylive, the browser acts as both the client and the server for the app.\n\n\n\n\n\n\nTipIn one sentence\n\n\n\nShinylive is a way to run a Shiny app entirely inside the user’s web browser, so it can be hosted for free as a plain website with no R server behind it."
+  },
+  {
+    "objectID": "shinylive.html#how-is-it-different-from-a-traditional-shiny-app",
+    "href": "shinylive.html#how-is-it-different-from-a-traditional-shiny-app",
+    "title": "Essay on Shinylive",
+    "section": "How Is It Different from a Traditional Shiny App?",
+    "text": "How Is It Different from a Traditional Shiny App?\nIn Step 2 of the W10 module, I built a traditional Shiny app and deployed it to shinyapps.io (see the Shiny App page). That app needs a live R server on shinyapps.io to work. A Shinylive app does not.\n\n\n\n\n\n\n\n\n\nTraditional Shiny\nShinylive\n\n\n\n\nWhere R runs\nOn a server (for example, shinyapps.io)\nIn the user’s web browser (webR)\n\n\nHosting\nNeeds a Shiny server, often a paid plan for heavier use\nAny static website host, like GitHub Pages or Netlify\n\n\nFirst load\nFast page, but the free plan “sleeps” and takes time to wake up\nSlower first load, because R and the packages have to download\n\n\nR packages\nAlmost any package\nOnly packages that are compiled for WebAssembly\n\n\nData and code privacy\nCode and data stay on the server\nCode and data are sent to the user’s browser, so anyone can see them\n\n\nComputing power\nUses the server’s memory and processing\nLimited to the user’s own computer and browser\n\n\nHow you publish\nrsconnect::deployApp()\nshinylive::export() or a shinylive-r chunk in Quarto"
+  },
+  {
+    "objectID": "shinylive.html#how-do-you-make-one",
+    "href": "shinylive.html#how-do-you-make-one",
+    "title": "Essay on Shinylive",
+    "section": "How Do You Make One?",
+    "text": "How Do You Make One?\nThere are two main ways:\n\nExport an existing app. The {shinylive} R package converts your app folder into a set of static files you can upload to GitHub Pages or Netlify:\n\n# install.packages(\"shinylive\")\nshinylive::export(\"myapp\", \"site\")\n\n# Preview it on your own computer\nhttpuv::runStaticServer(\"site\")\n\nWrite the app inside a Quarto document. After adding the Quarto extension (quarto add quarto-ext/shinylive), you write the app in a shinylive-r code chunk, and it runs right on the page:\n\n```{shinylive-r}\n#| standalone: true\nlibrary(shiny)\n\nui &lt;- fluidPage(\n  sliderInput(\"n\", \"Number of points\", 10, 500, 100),\n  plotOutput(\"hist\")\n)\n\nserver &lt;- function(input, output) {\n  output$hist &lt;- renderPlot(hist(rnorm(input$n)))\n}\n\nshinyApp(ui, server)\n```"
+  },
+  {
+    "objectID": "shinylive.html#pros-and-cons-compared-with-shiny-apps",
+    "href": "shinylive.html#pros-and-cons-compared-with-shiny-apps",
+    "title": "Essay on Shinylive",
+    "section": "Pros and Cons Compared with Shiny Apps",
+    "text": "Pros and Cons Compared with Shiny Apps\n\nProsCons\n\n\n\nFree and simple hosting. The app is just files, so it can live on GitHub Pages or Netlify next to the rest of a website.\nNo server to manage or pay for. No monthly plan, no usage hours, and no server going to sleep.\nScales easily. Each visitor runs the app on their own computer, so more visitors do not slow down a shared server.\nWorks well for teaching and demos. It is easy to share a small interactive example inside a Quarto page or slide deck.\n\n\n\n\nSlow first load. The browser has to download R and every package the app uses before it can start.\nNot every package works. Packages must have a precompiled WebAssembly version, and packages cannot be installed from source in webR.\nNo private data or passwords. Everything is sent to the browser, so it is not safe for confidential client data or database credentials.\nLimited power. Large data sets and heavy calculations are limited by the user’s own device and browser memory."
+  },
+  {
+    "objectID": "shinylive.html#when-would-i-use-each-one",
+    "href": "shinylive.html#when-would-i-use-each-one",
+    "title": "Essay on Shinylive",
+    "section": "When Would I Use Each One?",
+    "text": "When Would I Use Each One?\n\n\n\n\n\n\nImportantMy recommendation for coworkers\n\n\n\nUse Shinylive for small, public apps: a teaching demo, a simple calculator, or a chart with a few filters that you want to drop into a website for free.\nUse a traditional Shiny app when the app needs private data, connects to a database, uses large files, or depends on packages that do not run in the browser.\n\n\nFor my own Sino Yoga app, I kept the traditional Shiny version on shinyapps.io. The app uses client data from my Culminating Experience Project, and with Shinylive, every visitor’s browser would download that data. Keeping it on a server is the safer choice for client work. For a simple public example, though, Shinylive would save time and money."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Erika Barajas",
+    "section": "",
+    "text": "Welcome! This site shows what I learned in IBM 6530 Marketing Analytics at Cal Poly Pomona. It brings together a Quarto dashboard and a Shiny app built from my MSDM Culminating Experience Project (Sino Yoga), plus a short essay on Shinylive written for coworkers who are new to it."
+  },
+  {
+    "objectID": "index.html#career-aspirations",
+    "href": "index.html#career-aspirations",
+    "title": "Erika Barajas",
+    "section": "Career Aspirations",
+    "text": "Career Aspirations\nI have spent my career in hospitality and events, where most decisions were made on instinct and experience. My goal is to lead events and marketing with data behind every decision. In my new role as Associate Director of University Events at Cal Poly Pomona, I want to use analytics to understand what draws people to an event, which channels actually bring them in, and how to show the value of each event to campus leaders."
+  },
+  {
+    "objectID": "index.html#skills",
+    "href": "index.html#skills",
+    "title": "Erika Barajas",
+    "section": "Skills",
+    "text": "Skills\n\n\nAnalytics and Data\n\nR and the tidyverse (dplyr, ggplot2)\nQuarto reports, dashboards, slides, and websites\nShiny apps and shinyapps.io\nGoogle Analytics 4 and BigQuery\nWorking with large data using Arrow and DuckDB\nGit, GitHub, Netlify, and GitHub Pages\n\n\n\nEvents and Business\n\nConference and event management\nSales and client relationships (campus and external clients)\nBuilding and leading teams\nCatering and venue operations\nMulti-channel marketing strategy\n\n\n\n\n\n\n\n\n\nTipA highlight from work\n\n\n\nAt Kellogg West Hotel and Conference Center, I rebuilt the sales department from one position (me) into a team of three part-time staff and two student workers."
+  },
+  {
+    "objectID": "index.html#education",
+    "href": "index.html#education",
+    "title": "Erika Barajas",
+    "section": "Education",
+    "text": "Education\n\n\n\nDegree\nSchool\nStatus\n\n\n\n\nMS in Digital Marketing\nCal Poly Pomona\nIn progress\n\n\nBA in Liberal Studies\nCal Poly Pomona\nCompleted"
+  },
+  {
+    "objectID": "index.html#experience",
+    "href": "index.html#experience",
+    "title": "Erika Barajas",
+    "section": "Experience",
+    "text": "Experience\nAssociate Director of University Events, Cal Poly Pomona, Division of University Advancement\nSales Manager, Kellogg West Hotel and Conference Center (Cal Poly Pomona Enterprises)"
+  },
+  {
+    "objectID": "shiny-app.html",
+    "href": "shiny-app.html",
+    "title": "Shiny App: Spikes vs. Staying Power",
+    "section": "",
+    "text": "NoteThe Prompt\n\n\n\nFor Project 2 in the W10 module, you were asked to create a Shiny App using the MSDM CEP data. You are welcome to use the Shiny App to add to a new tab of the website you are creating in this assignment."
+  },
+  {
+    "objectID": "shiny-app.html#my-response",
+    "href": "shiny-app.html#my-response",
+    "title": "Shiny App: Spikes vs. Staying Power",
+    "section": "My Response",
+    "text": "My Response\nI chose to add my Shiny App from Week 10 to this site. It uses YouTube Studio data from my MSDM Culminating Experience Project with Sino Yoga, a yoga and wellness brand that teaches classes on YouTube.\nThe app answers one question: which videos keep working after launch day? Some videos get a big burst of views and then fade, while others keep getting watched for months. A static chart cannot show this well, because the answer changes depending on the time period you look at. With Shiny, users pick their own date range and switch between daily views, a 7-day average, and cumulative views to see the pattern for themselves."
+  },
+  {
+    "objectID": "shiny-app.html#try-the-app",
+    "href": "shiny-app.html#try-the-app",
+    "title": "Shiny App: Spikes vs. Staying Power",
+    "section": "Try the App",
+    "text": "Try the App\nThe app runs on shinyapps.io and is embedded below. It may take 10 to 20 seconds to wake up on the free plan.\n\n\nIf the app does not load here, open it in a new tab: erikabarajas.shinyapps.io/msdm-project"
+  },
+  {
+    "objectID": "shiny-app.html#what-the-app-does",
+    "href": "shiny-app.html#what-the-app-does",
+    "title": "Shiny App: Spikes vs. Staying Power",
+    "section": "What the App Does",
+    "text": "What the App Does\n\nAboutVideo TrendsChannel TrendCompare All Videos\n\n\nThe story, key findings, and how to use the app.\n\n\nDaily, 7-day average, or cumulative views for the top 5 videos, with a summary table.\n\n\nThe same views options for the whole channel, with a summary of the selected date range.\n\n\nA scatter plot where users choose any two measures (views, watch time, subscribers, impressions, CTR, or video length) to compare all 132 videos.\n\n\n\nThe app lets users filter by date range (sidebar), select different variables (views options, video checkboxes, and X and Y axis dropdowns), and explore trends interactively (plotly charts with hover details and zoom)."
+  },
+  {
+    "objectID": "shiny-app.html#the-data",
+    "href": "shiny-app.html#the-data",
+    "title": "Shiny App: Spikes vs. Staying Power",
+    "section": "The Data",
+    "text": "The Data\nThe app uses a YouTube Studio export, with estimated revenue removed.\n\n\n\n\n\n\n\n\nFile\nRows\nWhat it contains\n\n\n\n\nchart_data.csv\n2,850 (5 videos × 570 days)\nDaily views for the channel’s top 5 videos\n\n\ntotals.csv\n570 days\nTotal daily views for the channel\n\n\ntable_data.csv\n132 videos plus 1 totals row\nVideo-level summary used in the Compare tab\n\n\n\n\n\n\n\n\n\nTipWhy I calculated averages before filtering\n\n\n\nThe 7-day average (zoo::rollmeanr()) and cumulative views (cumsum()) are calculated for each video before the date filter is applied. That way the numbers stay correct no matter what date range the user picks."
+  },
+  {
+    "objectID": "shiny-app.html#key-findings",
+    "href": "shiny-app.html#key-findings",
+    "title": "Shiny App: Spikes vs. Staying Power",
+    "section": "Key Findings",
+    "text": "Key Findings\nVideo Trends. Switching to cumulative views shows the difference clearly:\n\nThe May 15 livestream replay got 99% of its views in its first week. Its busiest day was May 22, 2026, with 7,101 views, and then the line goes almost flat.\nThe Annual Gathering video got 93% of its views in its first 30 days, then stopped growing.\nThe Foundation Classes got only 21% to 26% of their views in their first 30 days. Their lines keep climbing all year, and each class was still earning about 500 to 1,100 views in the last three months of the data, almost a year after release.\n\nChannel Trend. The channel averaged about 253 views per day. Its busiest day was May 22, 2026 (7,221 views), almost all from the livestream replay. The classes give a steady base while livestreams and events add short bursts.\nCompare All Videos. With impressions on the X-axis and subscribers on the Y-axis, the livestream replay sits far to the right (about 800,000 impressions) but low (42 subscribers). Foundation Class 1 (Part 1) had only about 45,000 impressions but gained 362 subscribers. More exposure did not mean more subscribers. The type of content mattered more.\n\n\n\n\n\n\nImportantWhat this means for Sino Yoga\n\n\n\nLivestreams and events are good for quick attention, but structured classes have staying power. Investing in more evergreen class content would keep bringing new viewers to the channel long after each video is posted."
+  },
+  {
+    "objectID": "shiny-app.html#the-code",
+    "href": "shiny-app.html#the-code",
+    "title": "Shiny App: Spikes vs. Staying Power",
+    "section": "The Code",
+    "text": "The Code\nClick below to see the full app.R file. It is shown here for reference only and does not run on this page.\n\n\nShow app.R\n# Sino Yoga on YouTube: Spikes vs. Staying Power\n# Erika Barajas | IBM 6530 W10 Dashboards Assignment, Project 2\n# Data: Sino Yoga YouTube Studio export (estimated revenue removed)\n\nlibrary(shiny)\nlibrary(bslib)\nlibrary(tidyverse)\nlibrary(janitor)\nlibrary(scales)\nlibrary(plotly)\nlibrary(zoo)\n\n# ---- Data ----------------------------------------------------------------\n\n# Short English labels for the top 5 videos (original titles are in Chinese)\nvideo_labels &lt;- c(\n  \"aqDW0UAgGAM\" = \"Foundation Class 1 (Part 1)\",\n  \"63Nk0DDDLNY\" = \"Foundation Class 1 (Part 2)\",\n  \"tRyIK6PawTU\" = \"Foundation Class 6\",\n  \"1Cx6I6jdlU8\" = \"Annual Gathering: Day 1 Practice\",\n  \"EgI2CLYiZxI\" = \"May 15 Livestream Replay\"\n)\n\n# Daily views for the top 5 videos\nvideo_daily &lt;- read_csv(\"data/chart_data.csv\", show_col_types = FALSE) |&gt;\n  clean_names() |&gt;\n  mutate(\n    views = replace_na(views, 0),\n    video = unname(video_labels[content])\n  ) |&gt;\n  arrange(video, date) |&gt;\n  group_by(video) |&gt;\n  mutate(\n    avg7 = rollmeanr(views, k = 7, fill = NA),\n    cumulative = cumsum(views)\n  ) |&gt;\n  ungroup()\n\n# Daily views for the whole channel (no views before the first upload in July 2025)\nchannel_daily &lt;- read_csv(\"data/totals.csv\", show_col_types = FALSE) |&gt;\n  clean_names() |&gt;\n  filter(date &gt;= as.Date(\"2025-07-01\")) |&gt;\n  arrange(date) |&gt;\n  mutate(\n    avg7 = rollmeanr(views, k = 7, fill = NA),\n    cumulative = cumsum(views)\n  )\n\n# One row per video, with content types based on the video title\nvideos &lt;- read_csv(\"data/table_data.csv\", show_col_types = FALSE) |&gt;\n  clean_names() |&gt;\n  filter(content != \"Total\") |&gt;\n  mutate(\n    publish_date = mdy(video_publish_time),\n    duration_min = duration / 60,\n    content_type = case_when(\n      str_detect(video_title, \"基礎課|基础课|Foundation Class\") ~ \"Foundation Classes\",\n      str_detect(video_title, \"感恩年會|感恩年会\") ~ \"Annual Gathering\",\n      str_detect(video_title, \"直播|Live\") ~ \"Livestreams\",\n      str_detect(video_title, \"21天|悅汁|悦汁\") ~ \"21-Day Detox Program\",\n      duration &lt;= 180 ~ \"Shorts (3 min or less)\",\n      TRUE ~ \"Other\"\n    )\n  )\n\n# Choices used in the inputs\nmetric_choices &lt;- c(\n  \"Daily views\" = \"views\",\n  \"7-day average\" = \"avg7\",\n  \"Cumulative views\" = \"cumulative\"\n)\n\ncompare_vars &lt;- c(\n  \"Views\" = \"views\",\n  \"Watch time (hours)\" = \"watch_time_hours\",\n  \"Subscribers gained\" = \"subscribers\",\n  \"Impressions\" = \"impressions\",\n  \"Click-through rate (%)\" = \"impressions_click_through_rate_percent\",\n  \"Length (minutes)\" = \"duration_min\"\n)\n\n# Helper: turn an input value back into its readable label\nlabel_for &lt;- function(choices, value) names(choices)[choices == value]\n\n# ---- UI ------------------------------------------------------------------\n\nui &lt;- fluidPage(\n  theme = bs_theme(bootswatch = \"cosmo\"),\n  titlePanel(\"Sino Yoga on YouTube: Spikes vs. Staying Power\"),\n\n  sidebarLayout(\n    sidebarPanel(\n      width = 3,\n      dateRangeInput(\n        \"dates\", \"Date range\",\n        start = min(channel_daily$date), end = max(channel_daily$date),\n        min = min(channel_daily$date), max = max(channel_daily$date)\n      ),\n      radioButtons(\n        \"metric\", \"Show views as\",\n        choices = metric_choices, selected = \"cumulative\"\n      ),\n      checkboxGroupInput(\n        \"videos\", \"Videos to show (Video Trends tab)\",\n        choices = unname(video_labels), selected = unname(video_labels)\n      ),\n      hr(),\n      helpText(\"Data: Sino Yoga YouTube Studio export, July 2025 to July 2026.\")\n    ),\n\n    mainPanel(\n      width = 9,\n      tabsetPanel(\n\n        tabPanel(\n          \"About\",\n          br(),\n          h3(\"Which videos keep working after launch day?\"),\n          p(strong(\"Sino Yoga\"), \" (Five Elements Meridian Yoga) is a yoga and wellness brand\n            led by teacher Yang Qi. Its YouTube channel posts classes, livestreams, and\n            wellness programs, mostly in Chinese.\"),\n          p(\"Some videos get a big burst of views and then fade. Others keep getting watched\n            for months. This app lets you explore that difference for the channel's top 5\n            videos and for the channel as a whole.\"),\n          h4(\"What the data shows\"),\n          tags$ul(\n            tags$li(strong(\"Livestream replay:\"), \" 99% of its views came in its first week.\"),\n            tags$li(strong(\"Annual Gathering:\"), \" 93% of its views came in its first 30 days.\"),\n            tags$li(strong(\"Foundation Classes:\"), \" only 21% to 26% of their views came in the\n                    first 30 days. They were still earning 500 to 1,100 views each in the last\n                    three months of data, almost a year after release.\")\n          ),\n          p(strong(\"Takeaway:\"), \" livestreams and events create short spikes, while structured\n            classes have staying power and keep bringing new viewers to the channel.\"),\n          h4(\"How to use this app\"),\n          tags$ul(\n            tags$li(strong(\"Date range:\"), \" zoom in on any period, such as the first month\n                    after a video's release.\"),\n            tags$li(strong(\"Show views as:\"), \" switch between daily views, a 7-day average\n                    (smooths out day-to-day noise), and cumulative views (running total).\"),\n            tags$li(strong(\"Videos:\"), \" check or uncheck videos to compare them on the\n                    Video Trends tab.\"),\n            tags$li(strong(\"Compare All Videos:\"), \" pick any two measures to see how all\n                    132 videos relate to each other.\")\n          )\n        ),\n\n        tabPanel(\n          \"Video Trends\",\n          br(),\n          plotlyOutput(\"video_plot\", height = \"450px\"),\n          br(),\n          h4(\"Selected videos in this date range\"),\n          tableOutput(\"video_table\")\n        ),\n\n        tabPanel(\n          \"Channel Trend\",\n          br(),\n          uiOutput(\"channel_summary\"),\n          plotlyOutput(\"channel_plot\", height = \"450px\")\n        ),\n\n        tabPanel(\n          \"Compare All Videos\",\n          br(),\n          fluidRow(\n            column(4, selectInput(\"x_var\", \"X-axis\", compare_vars, selected = \"impressions\")),\n            column(4, selectInput(\"y_var\", \"Y-axis\", compare_vars, selected = \"subscribers\")),\n            column(4, br(), checkboxInput(\"log_scale\", \"Use log scale\", FALSE))\n          ),\n          plotlyOutput(\"compare_plot\", height = \"450px\"),\n          helpText(\"Only videos published within the selected date range are shown.\n                   Hover over a point to see the video title.\")\n        )\n      )\n    )\n  )\n)\n\n# ---- Server --------------------------------------------------------------\n\nserver &lt;- function(input, output, session) {\n\n  # Top 5 videos, filtered by the selected videos and date range\n  video_filtered &lt;- reactive({\n    req(input$videos)\n    video_daily |&gt;\n      filter(video %in% input$videos,\n             date &gt;= input$dates[1], date &lt;= input$dates[2])\n  })\n\n  # Whole channel, filtered by the date range\n  channel_filtered &lt;- reactive({\n    channel_daily |&gt;\n      filter(date &gt;= input$dates[1], date &lt;= input$dates[2])\n  })\n\n  output$video_plot &lt;- renderPlotly({\n    df &lt;- video_filtered()\n    req(nrow(df) &gt; 0)\n    metric_lab &lt;- label_for(metric_choices, input$metric)\n\n    p &lt;- ggplot(df, aes(date, .data[[input$metric]], color = video, group = video,\n                        text = paste0(video, \"&lt;br&gt;\", format(date, \"%b %d, %Y\"),\n                                      \"&lt;br&gt;\", metric_lab, \": \",\n                                      comma(.data[[input$metric]], accuracy = 1)))) +\n      geom_line(linewidth = 0.7) +\n      scale_y_continuous(labels = comma) +\n      labs(x = NULL, y = metric_lab, color = NULL) +\n      theme_minimal()\n\n    ggplotly(p, tooltip = \"text\") |&gt;\n      layout(legend = list(orientation = \"h\", y = -0.2))\n  })\n\n  output$video_table &lt;- renderTable({\n    df &lt;- video_filtered()\n    req(nrow(df) &gt; 0)\n    df |&gt;\n      group_by(Video = video) |&gt;\n      summarize(\n        `Views in range` = comma(sum(views)),\n        `Busiest day` = format(date[which.max(views)], \"%b %d, %Y\"),\n        `Views on busiest day` = comma(max(views)),\n        .groups = \"drop\"\n      ) |&gt;\n      arrange(Video)\n  })\n\n  output$channel_summary &lt;- renderUI({\n    df &lt;- channel_filtered()\n    req(nrow(df) &gt; 0)\n    tags$p(\n      strong(\"Views in selected range: \"), comma(sum(df$views)), \" | \",\n      strong(\"Average per day: \"), comma(round(mean(df$views))), \" | \",\n      strong(\"Busiest day: \"), format(df$date[which.max(df$views)], \"%b %d, %Y\"),\n      paste0(\" (\", comma(max(df$views)), \" views)\")\n    )\n  })\n\n  output$channel_plot &lt;- renderPlotly({\n    df &lt;- channel_filtered()\n    req(nrow(df) &gt; 0)\n    metric_lab &lt;- label_for(metric_choices, input$metric)\n\n    p &lt;- ggplot(df, aes(date, .data[[input$metric]], group = 1,\n                        text = paste0(format(date, \"%b %d, %Y\"), \"&lt;br&gt;\", metric_lab, \": \",\n                                      comma(.data[[input$metric]], accuracy = 1)))) +\n      geom_line(color = \"#2c6e91\", linewidth = 0.7) +\n      scale_y_continuous(labels = comma) +\n      labs(x = NULL, y = metric_lab, title = \"Total channel views\") +\n      theme_minimal()\n\n    ggplotly(p, tooltip = \"text\")\n  })\n\n  output$compare_plot &lt;- renderPlotly({\n    df &lt;- videos |&gt;\n      filter(publish_date &gt;= input$dates[1], publish_date &lt;= input$dates[2])\n    req(nrow(df) &gt; 0)\n    x_lab &lt;- label_for(compare_vars, input$x_var)\n    y_lab &lt;- label_for(compare_vars, input$y_var)\n\n    p &lt;- ggplot(df, aes(.data[[input$x_var]], .data[[input$y_var]], color = content_type,\n                        text = paste0(str_trunc(video_title, 45), \"&lt;br&gt;\", content_type,\n                                      \"&lt;br&gt;\", x_lab, \": \", comma(.data[[input$x_var]], accuracy = 0.1),\n                                      \"&lt;br&gt;\", y_lab, \": \", comma(.data[[input$y_var]], accuracy = 0.1)))) +\n      geom_point(size = 2.5, alpha = 0.8) +\n      labs(x = x_lab, y = y_lab, color = \"Content type\") +\n      theme_minimal()\n\n    if (input$log_scale) {\n      p &lt;- p + scale_x_log10(labels = comma) + scale_y_log10(labels = comma)\n    } else {\n      p &lt;- p + scale_x_continuous(labels = comma) + scale_y_continuous(labels = comma)\n    }\n\n    ggplotly(p, tooltip = \"text\")\n  })\n}\n\nshinyApp(ui, server)"
+  }
+]

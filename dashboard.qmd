@@ -1,0 +1,283 @@
+---
+title: "Sino Yoga on YouTube: What Grows the Channel?"
+author: "Erika Barajas"
+format:
+  dashboard:
+    theme: cosmo
+    orientation: rows
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(janitor)
+library(plotly)
+library(gt)
+library(scales)
+
+# Video-level summary exported from YouTube Studio (estimated revenue removed)
+raw <- read_csv("data/table_data.csv", show_col_types = FALSE) |>
+  clean_names()
+
+# The first row holds channel-level totals
+channel_totals <- raw |>
+  filter(content == "Total")
+
+# One row per video, grouped into content types based on the video title
+videos <- raw |>
+  filter(content != "Total") |>
+  mutate(
+    publish_date = mdy(video_publish_time),
+    clicks = impressions * impressions_click_through_rate_percent / 100,
+    content_type = case_when(
+      str_detect(video_title, "基礎課|基础课|Foundation Class") ~ "Foundation Classes",
+      str_detect(video_title, "感恩年會|感恩年会") ~ "Annual Gathering",
+      str_detect(video_title, "直播|Live") ~ "Livestreams",
+      str_detect(video_title, "21天|悅汁|悦汁") ~ "21-Day Detox Program",
+      duration <= 180 ~ "Shorts (3 min or less)",
+      TRUE ~ "Other"
+    )
+  )
+
+# Daily channel views (no views before the first upload in July 2025)
+daily <- read_csv("data/totals.csv", show_col_types = FALSE) |>
+  clean_names() |>
+  filter(date >= as.Date("2025-07-01"))
+
+# Summary by content type
+type_summary <- videos |>
+  group_by(content_type) |>
+  summarize(
+    videos = n(),
+    views = sum(views),
+    watch_hours = sum(watch_time_hours),
+    subscribers = sum(subscribers),
+    impressions = sum(impressions),
+    clicks = sum(clicks, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    ctr = clicks / impressions,
+    subs_per_1k = subscribers / views * 1000
+  )
+
+# Order content types by watch time for the charts
+type_levels <- type_summary |>
+  arrange(watch_hours) |>
+  pull(content_type)
+
+blue  <- "#2c6e91"
+coral <- "#e76f51"
+teal  <- "#2a9d8f"
+grey  <- "#b0b7bf"
+```
+
+# Overview
+
+## Row {height="20%"}
+
+```{r}
+#| content: valuebox
+#| title: "Total views"
+list(icon = "play-btn", color = "primary",
+     value = comma(channel_totals$views))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Watch time (hours)"
+list(icon = "clock", color = "info",
+     value = comma(channel_totals$watch_time_hours))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Subscribers gained"
+list(icon = "people", color = "success",
+     value = comma(channel_totals$subscribers))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Videos published"
+list(icon = "camera-video", color = "secondary",
+     value = nrow(videos))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Click-through rate"
+list(icon = "hand-index", color = "warning",
+     value = paste0(channel_totals$impressions_click_through_rate_percent, "%"))
+```
+
+## Row {height="80%"}
+
+### Column {width="65%"}
+
+```{r}
+#| title: "Weekly channel views (July 2025 to July 2026)"
+weekly <- daily |>
+  mutate(week = floor_date(date, "week")) |>
+  group_by(week) |>
+  summarize(views = sum(views), .groups = "drop")
+
+p_weekly <- ggplot(weekly, aes(week, views)) +
+  geom_line(color = blue, linewidth = 0.8) +
+  geom_point(aes(text = paste0("Week of ", format(week, "%b %d, %Y"),
+                               "<br>Views: ", comma(views))),
+             color = blue, size = 1.2) +
+  scale_y_continuous(labels = comma) +
+  labs(x = NULL, y = "Views") +
+  theme_minimal()
+
+ggplotly(p_weekly, tooltip = "text")
+```
+
+### Column {width="35%"}
+
+::: {.card title="About this dashboard"}
+**Sino Yoga** (Five Elements Meridian Yoga) is a yoga and wellness brand led by teacher Yang Qi. Its YouTube channel shares classes, livestreams, and wellness programs, mostly in Chinese.
+
+This dashboard uses YouTube Studio data from the channel's first upload (July 2025) through July 2026 to answer one question: **which types of content actually grow the channel?**
+
+**Key terms**
+
+-   **Views:** how many times videos were watched
+-   **Watch time:** total hours people spent watching
+-   **Subscribers gained:** new followers of the channel
+-   **Click-through rate (CTR):** the share of people who clicked a video after YouTube showed them its thumbnail
+
+**What the trend shows:** views jumped in August 2025, right after the Foundation Class series (late July) and the Annual Gathering videos (early August) were released, then settled into a steady level. Two later spikes, in February and May 2026, both came from livestreams. They brought short bursts of views but did not change the overall level.
+:::
+
+# Content Types
+
+## Row {height="55%"}
+
+### Column {width="65%"}
+
+```{r}
+#| title: "Each content type's share of videos, views, watch time, and subscribers"
+share_long <- type_summary |>
+  mutate(across(c(videos, views, watch_hours, subscribers), ~ .x / sum(.x))) |>
+  select(content_type, videos, views, watch_hours, subscribers) |>
+  pivot_longer(-content_type, names_to = "metric", values_to = "share") |>
+  mutate(
+    content_type = factor(content_type, levels = type_levels),
+    metric = factor(metric,
+                    levels = c("videos", "views", "watch_hours", "subscribers"),
+                    labels = c("Share of videos", "Share of views",
+                               "Share of watch time", "Share of subscribers"))
+  )
+
+p_share <- ggplot(share_long,
+                  aes(share, content_type, fill = metric,
+                      text = paste0(content_type, "<br>", metric, ": ",
+                                    percent(share, accuracy = 0.1)))) +
+  geom_col(position = "dodge") +
+  scale_x_continuous(labels = percent) +
+  scale_fill_manual(values = c(grey, blue, coral, teal)) +
+  labs(x = NULL, y = NULL, fill = NULL) +
+  theme_minimal()
+
+ggplotly(p_share, tooltip = "text") |>
+  layout(legend = list(orientation = "h", y = -0.15))
+```
+
+### Column {width="35%"}
+
+::: {.card title="Key finding: a few long classes do most of the work"}
+The **Foundation Classes** are only 7 of 132 videos (about 5%), yet they bring in about **34% of views, 59% of watch time, and 58% of subscribers** gained from videos.
+
+**Shorts** are the opposite. They make up about 30% of uploads but only about 1% of watch time and 2% of subscribers.
+
+**Takeaway:** in-depth, structured classes build a loyal audience. Short clips get quick views but rarely turn viewers into subscribers.
+:::
+
+## Row {height="45%"}
+
+```{r}
+#| title: "Subscribers gained per 1,000 views"
+p_subs <- type_summary |>
+  mutate(content_type = fct_reorder(content_type, subs_per_1k)) |>
+  ggplot(aes(subs_per_1k, content_type,
+             text = paste0(content_type, "<br>",
+                           round(subs_per_1k, 1), " subscribers per 1,000 views"))) +
+  geom_col(fill = teal) +
+  labs(x = "Subscribers per 1,000 views", y = NULL) +
+  theme_minimal()
+
+ggplotly(p_subs, tooltip = "text")
+```
+
+```{r}
+#| title: "Click-through rate by content type"
+p_ctr <- type_summary |>
+  mutate(content_type = fct_reorder(content_type, ctr)) |>
+  ggplot(aes(ctr, content_type,
+             text = paste0(content_type, "<br>CTR: ", percent(ctr, accuracy = 0.01),
+                           "<br>Impressions: ", comma(impressions)))) +
+  geom_col(fill = coral) +
+  scale_x_continuous(labels = percent) +
+  labs(x = "Click-through rate", y = NULL) +
+  theme_minimal()
+
+ggplotly(p_ctr, tooltip = "text")
+```
+
+# Top Videos
+
+## Row {height="60%"}
+
+```{r}
+#| title: "Top 10 videos by views"
+english_titles <- tribble(
+  ~content,      ~english_title,
+  "1Cx6I6jdlU8", "2025 Annual Gathering: Day 1 Morning Practice",
+  "aqDW0UAgGAM", "Foundation Class 1 (Part 1): Foot Alignment",
+  "EgI2CLYiZxI", "May 15 Livestream Replay: Practice with Teacher Yang Qi",
+  "tRyIK6PawTU", "Foundation Class 6: Spine and Rib Alignment",
+  "63Nk0DDDLNY", "Foundation Class 1 (Part 2): Foot Alignment",
+  "1PN5DS7fjKs", "Foundation Class 2: Knee and Ankle Alignment",
+  "yWU6qZyBk-A", "Foundation Class 4: Shoulder, Elbow, and Wrist Alignment",
+  "uondeS9nip0", "Foundation Class 3: Pelvis Alignment",
+  "So-xlNKS-qc", "Livestream (February 20, 2026)",
+  "Wma1gSh85Gg", "Foundation Class 5: Chest and Rib Alignment"
+)
+
+videos |>
+  slice_max(views, n = 10) |>
+  left_join(english_titles, by = "content") |>
+  mutate(ctr = impressions_click_through_rate_percent / 100) |>
+  select(english_title, content_type, publish_date, views,
+         watch_time_hours, subscribers, ctr) |>
+  gt() |>
+  cols_label(
+    english_title = "Video (English title)",
+    content_type = "Content type",
+    publish_date = "Published",
+    views = "Views",
+    watch_time_hours = "Watch time (hrs)",
+    subscribers = "Subscribers",
+    ctr = "CTR"
+  ) |>
+  fmt_date(columns = publish_date, date_style = "month_day_year") |>
+  fmt_number(columns = c(views, watch_time_hours, subscribers), decimals = 0) |>
+  fmt_percent(columns = ctr, decimals = 1) |>
+  data_color(columns = subscribers, palette = c("white", teal)) |>
+  tab_options(table.font.size = px(14))
+```
+
+## Row {height="40%"}
+
+::: {.card title="Reading this table"}
+All 7 **Foundation Classes** made the top 10, including the single biggest subscriber driver (Foundation Class 1, Part 1, with 362 new subscribers). The **May 15 livestream replay** had the third-most views, but YouTube showed it about 800,000 times and only about 1% of people clicked. It earned far fewer subscribers than the classes.
+
+English titles are short translations of the original Chinese titles.
+:::
